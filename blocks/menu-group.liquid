@@ -1,0 +1,34 @@
+{% if block.settings.menu != blank %}
+<div class="menu-group-block-wraper {{ block.settings.custom_class }}">
+{% content_for "blocks" %}
+</div>
+{% endif %}
+  {%- for block in section.blocks -%}
+        {{ block.id }}
+  {%- endfor -%}
+ 
+{% schema %}
+{
+    "name": "Menu group",
+    "class": "dynamic-block-menu-group",
+    "blocks": [{"type": "@theme"}],
+    "settings": [
+       {
+          "type": "text",
+          "id": "custom_class",
+          "label": "Custom class"
+        },
+        {
+          "type": "text",
+          "id": "menu",
+          "label": "Menu"
+        }
+      
+    ],
+   "presets": [
+     {
+        "name": "Menu group"
+     }
+    ]
+}
+{% endschema %}

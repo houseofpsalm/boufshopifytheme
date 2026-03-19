@@ -1,0 +1,107 @@
+{%- liquid
+	assign overlay_color = block.settings.overlay_color
+	assign overlay_opacity = block.settings.overlay_opacity
+-%}
+
+{%- if card_product and card_product != empty -%}
+  {%- liquid
+    assign ratio = 1
+    if card_product.featured_media and media_aspect_ratio == 'portrait'
+      assign ratio = 0.8
+    elsif card_product.featured_media and media_aspect_ratio == 'adapt'
+      assign ratio = card_product.featured_media.aspect_ratio
+    endif
+    if ratio == 0 or ratio == null
+      assign ratio = 1
+    endif
+  -%}
+{% endif %}
+
+<div
+  class="card-wrapper product-card-wrapper underline-links-hover promotion-column column" 
+  style="--overlay-color-rgb: {{ overlay_color.rgb | replace: ' ' , ',' }}; --overlay-opacity: {{ overlay_opacity | divided_by: 100.0 }};">
+ <div
+      class="
+        card card--{{ settings.card_style }}
+        {% if card_product.featured_media %} card--media{% else %} card--text--{% endif %}
+        {% if settings.card_style == 'card' %} color-{{ settings.card_color_scheme }} gradient{% endif %}
+        {% if image_shape and image_shape != 'default' %} card--shape{% endif %}
+        {% if extend_height %} card--extend-height{% endif %}
+        {% if card_product.featured_media == nil and settings.card_style == 'card' %} ratio{% endif %}
+        {% if horizontal_class %} card--horizontal{% endif %}
+      "
+      style="--ratio-percent: {{ 1 | divided_by: ratio | times: 100 }}%;"
+    >
+
+      <div
+        class="card__inner {% if settings.card_style == 'standard' %}color-{{ settings.card_color_scheme }} gradient{% endif %}{% if card_product.featured_media or settings.card_style == 'standard' %} ratio{% endif %}"
+        style="--ratio-percent: 100%;"
+      >
+        
+		{%- if block.settings.image -%}
+	
+                  <div
+          class="card__media {% if image_shape and image_shape != 'default' %} shape--{{ image_shape }} color-{{ settings.card_color_scheme }} gradient{% endif %}"
+        >
+          <div class="media media--transparent">
+            <img width="auto" height="auto" src="{{ block.settings.image | img_url: '1024x' }}">
+          </div>
+        </div>
+          
+		{%- endif -%}
+
+
+        
+</div>
+ <div class="card__content">
+          <div class="card__information content-{{ block.settings.content_position }} text-{{ block.settings.text_alignment }}"> 
+		 
+				{% if block.settings.title != blank %} 
+                   <h3 class="card__heading"
+                        {% if card_product.featured_media == null and settings.card_style == 'standard' %}
+                            id="title-{{ section_id }}-{{ card_product.id }}"
+                          {% endif %}
+                        > 
+                      {{ block.settings.title }} 
+                  </h3> 
+				{% endif %}
+
+                {% if block.settings.text != blank %}
+                  <div class="card-information"> 
+                    <div class="card__short-description rte"> 
+                         {{ block.settings.text }} 
+                    </div>
+                  </div>
+                {% endif %}
+
+                {% comment %}
+				{% if block.settings.link_label != blank and block.settings.use_banner_link == false %}
+					{% if block.settings.use_text_button %}
+					<a class="button"{% if block.settings.link == blank %} role="link" aria-disabled="true"{% else %} href="{{ block.settings.link }}"{% endif %} aria-label="{{ block.settings.link_label }}">{{ block.settings.link_label }}</a>
+					{% else %}
+					<a class="button button--primary"{% if block.settings.link == blank %} role="link" aria-disabled="true"{% else %} href="{{ block.settings.link }}"{% endif %} aria-label="{{ block.settings.link_label }}"><span data-content="{{ block.settings.link_label }}">{{ block.settings.link_label }}</span></a>
+					{% endif %}
+				{% endif %}
+				{% if block.settings.use_banner_link or collection.metafields.custom.use_banner_link == true %}
+					<a href="{{ block.settings.link }}" class="gallery--item-content-link" target="_blank"></a>
+      			{% endif %}
+              {% endcomment %}
+
+                <a {% if block.settings.link == blank %} role="link" aria-disabled="true"{% else %} href="{{ block.settings.link }}"{% endif %} class="gallery--item-content-link"></a>            
+             </div>  
+   
+                {% if block.settings.link_label != blank %}
+                    <div class="quick-add">
+  					{% if block.settings.use_text_button %}
+  					<a class="quick-add__submit button button--full-width button--secondary" {% if block.settings.link == blank %} role="link" aria-disabled="true"{% else %} href="{{ block.settings.link }}"{% endif %} aria-label="{{ block.settings.link_label }}">{{ block.settings.link_label }}</a>
+  					{% else %}
+  					<a class="quick-add__submit button button--full-width button--primary"{% if block.settings.link == blank %} role="link" aria-disabled="true"{% else %} href="{{ block.settings.link }}"{% endif %} aria-label="{{ block.settings.link_label }}"><span data-content="{{ block.settings.link_label }}">{{ block.settings.link_label }}</span></a>
+  					{% endif %}
+                    </div>
+				{% endif %}
+ 
+		
+    </div>
+   </div>
+	
+</div> 

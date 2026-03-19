@@ -1,0 +1,28 @@
+{% if block.settings.image != blank %}
+<div class="block-image-wrap">
+<img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt | escape }}" >
+</div>
+{% endif %}
+{% schema %}
+{
+    "name": "Menu Tab Image",
+    "class": "dynamic-menu-tab-image",
+    "settings": [
+        {
+            "type": "text",
+            "id": "menu_tab",
+            "label": "Tab Title"
+        },
+        {
+            "type": "image_picker",
+            "id": "image_1",
+            "label": "Image_1"
+        }
+    ],
+    "presets": [
+        {
+            "name": "Menu Tab Image"
+        }
+    ]
+}
+{% endschema %}

@@ -1,0 +1,184 @@
+{% if template.name == 'index' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "OnlineStore",
+  "@id": {{ shop.url | append: '#online-store' | json }},
+  "name": {{ shop.name | json }},
+  "url": {{ shop.url | json }},
+  "logo": {{ shop.logo | default: shop.metafields.brand.logo | json }},
+  "image": {{ shop.logo | default: shop.metafields.brand.logo | json }},
+  "sameAs": [
+    "https://www.instagram.com/boufhaircare/",
+    "https://www.youtube.com/@bouf_haircare",
+    "https://www.tiktok.com/@boufhaircare",
+    "https://open.spotify.com/user/31elhwhcubytwcsjjprblqsbaixq?si=6ded45cb18d74462"
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": {{ shop.url | append: "#website" | json }},
+  "url": {{ shop.url | json }},
+  "name": {{ shop.name | json }},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "{{ shop.url }}/search?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+
+
+</script>
+
+{% endif %}
+
+{% if template contains 'collection' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "@id": {{ shop.url | append: collection.url | append: "#collectionpage" | json }},
+  "name": {{ collection.title | json }},
+  "url": {{ shop.url | append: collection.url | json }},
+  "isPartOf": {{ shop.url | append: "#website" | json }},
+  "mainEntity": {
+    "@type": "ItemList",
+    "name": {{ collection.title | json }},
+    "itemListElement": [
+      {% for product in collection.products %}
+        {
+        "@type": "ListItem",
+        "position": {{ forloop.index }},
+        "url": {{ shop.url | append: product.url | json }},
+        "item": {
+            "@type": "Product",
+            "@id": {{ shop.url | append: product.url | append: "#product" | json }},
+            "name": {{ product.title | json }},
+            "image": {{ product.featured_image | img_url: '1024x1024' | prepend: 'https:' | json }},
+            "description": {{ product.description | strip_html | truncate: 300 | json }},
+            "sku": {{ product.selected_or_first_available_variant.sku | json }},
+            "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+            {% assign v = product.selected_or_first_available_variant %}
+            {% if v.available %}
+              {% assign v_available = 'https://schema.org/InStock' %}
+            {% else %}
+              {% assign v_available = 'https://schema.org/OutOfStock' %}
+            {% endif %}
+            "offers": {
+                "@type": "Offer",
+                "price": {{ v.price | money_without_currency | replace: ',', '' | json }},
+                "priceCurrency": {{ shop.currency | json }},
+                "availability": {{ v_available | default: false | json }},
+                "url": {{ shop.url | append: product.url | json }}
+            }
+            {% comment %} Aggregate rating via metafields/app (optional) {% endcomment %}
+            {% if product.metafields.reviews.rating_value and product.metafields.reviews.rating_count %}
+            ,
+            "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": {{ product.metafields.reviews.rating_value | json }},
+                "reviewCount": {{ product.metafields.reviews.rating_count | json }}
+            }
+            {% endif %}
+            }
+        }{% unless forloop.last %},{% endunless %}
+      {% endfor %}
+    ]
+  }
+}
+</script>
+
+{% endif %}
+
+{% if template.name contains 'product' %}
+
+    {% assign v = product.selected_or_first_available_variant %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "@id": {{ shop.url | append: product.url | append: "#product" | json }},
+  "name": {{ product.title | json }},
+  "image": [
+    {% for img in product.images %}
+    {{ img.src | img_url: '1024x1024' | prepend: 'https:' | json }}{% unless forloop.last %},{% endunless %}
+ {% endfor %}
+  ],
+  "description": {{ product.description | strip_html | json }},
+  "sku": {{ v.sku | json }},
+  "gtin": {{ product.metafields.global.gtin | json }},
+  "mpn": {{ product.metafields.global.mpn | json }},
+  "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+  "url": {{ shop.url | append: product.url | json }},
+  "offers": {
+    "@type": "Offer",
+    "url": {{ shop.url | append: product.url | json }},
+    "priceCurrency": {{ shop.currency | json }},
+    "price": {{ v.price | money_without_currency | replace: ',', '' | json }},
+    {% if v.compare_at_price > v.price %}
+    "priceValidUntil": {{ 'now' | date: "%Y-%m-%d" | json }},
+    {% endif %}
+    "availability": {{ v.available | default: false | if: v.available, "https://schema.org/InStock", "https://schema.org/OutOfStock" | json }},
+    "itemCondition": "https://schema.org/NewCondition"
+  }
+  {% if product.metafields.reviews.rating_value and product.metafields.reviews.rating_count %}
+,
+  "aggregateRating": {
+    "@type": "AggregateRating",
+    "ratingValue": {{ product.metafields.reviews.rating_value | json }},
+    "reviewCount": {{ product.metafields.reviews.rating_count | json }}
+  }
+  {% endif %}
+  {% comment %} Optional: pass first few reviews if available {% endcomment %}
+  {% if product.metafields.reviews.items %}
+  ,
+  "review": [
+    {% for r in product.metafields.reviews.items limit: 3 %}
+    {
+      "@type": "Review",
+      "reviewRating": { "@type": "Rating", "ratingValue": {{ r.rating | json }} },
+      "author": { "@type": "Person", "name": {{ r.author | json }} },
+      "datePublished": {{ r.date | json }},
+      "reviewBody": {{ r.body | json }}
+    }{% unless forloop.last %},{% endunless %}
+    {% endfor %}
+  ]
+{% endif %}
+}
+</script>
+
+{% endif %}
+
+
+
+{% if template.name contains 'article' %}
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"BlogPosting",
+  "headline": {{ article.title | json }},
+  "image": [
+    {{ article.image | img_url: '1024x1024' | prepend: 'https:' | json }}
+  ],
+  "datePublished": {{ article.published_at | date: "%Y-%m-%dT%H:%M:%S%:z" | json }},
+  "dateModified": {{ article.updated_at | date: "%Y-%m-%dT%H:%M:%S%:z" | json }},
+  "author": { "@type":"Person", "name": {{ article.user.name | default: article.author | json }} },
+  "publisher": {
+"@type":"Organization",
+    "name": {{ shop.name | json }},
+    "logo": {
+      "@type":"ImageObject",
+      "url": {{ shop.logo | default: shop.metafields.brand.logo | json }}
+    }
+  },
+  "description": {{ article.excerpt_or_content | strip_html | truncate: 300 | json }},
+  "mainEntityOfPage": {{ shop.url | append: article.url | json }}
+}
+</script>
+
+
+{% endif %}

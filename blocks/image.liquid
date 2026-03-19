@@ -1,0 +1,23 @@
+{% if block.settings.image != blank %}
+<div class="block-image-wrap">
+<img src="{{ block.settings.image | image_url }}" width="{{ block.settings.image.width }}" height="{{ block.settings.image.height }}" alt="{{ block.settings.image.alt | escape }}">
+</div>
+{% endif %}
+{% schema %}
+{
+    "name": "Image",
+    "class": "dynamic-block-image",
+    "settings": [
+        {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image"
+        }
+    ],
+    "presets": [
+        {
+            "name": "Image"
+        }
+    ]
+}
+{% endschema %}

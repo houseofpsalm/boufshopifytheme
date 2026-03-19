@@ -1,0 +1,57 @@
+
+<div class="page-width">
+<div class="collection- megamenu-product-card--wrapper custom-scrollbar-wrap"> 
+  
+<ul id="megamenu-product-grid" 
+              class="
+                grid product-grid grid--{{ section.settings.columns_mobile }}-col-tablet-down
+                grid--{{ section.settings.columns_desktop }}-col-desktop
+                grid--5-col-desktop
+                {% if section.settings.quick_add == 'bulk' %} collection-quick-add-bulk{% endif %}
+                {% if block.settings.products.size <= 3 %}product-grid-coll-3{% else %}product-grid-coll-5{% endif %}
+                custom_scroll_items
+              ">
+
+{%- for product in block.settings.products -%}
+<li class="grid__item">
+
+    {% render 'card-product',
+      card_product: product,
+      media_aspect_ratio: 'square',
+      image_shape: 'default',
+      show_secondary_image: true,
+      show_vendor: false,
+      show_rating: false,
+      skip_styles: false,
+      quick_add: 'none',
+      section_id: section.id
+    %}
+
+</li>
+{% endfor %}
+  
+</ul>
+
+{% render 'slider-buttons-custom' %}  
+                  
+      {%- if block.settings.product_list_button_lable != blank -%}
+      <div class="megamenu-product-action"> 
+          <a
+            class="button button--primary"
+            {% if block.settings.product_list_button_url == blank %}
+              role="link" aria-disabled="true"
+            {% else %}
+              href="{{ block.settings.product_list_button_url }}"
+            {% endif %}
+          >
+            {{- block.settings.product_list_button_lable | escape -}} 
+          </a>
+        
+      </div>  
+      {%- endif -%}
+
+
+  
+  
+  </div>
+</div>

@@ -1,0 +1,130 @@
+{% comment %}
+  Renders a megamenu for the header.
+
+  Usage:
+  {% render 'header-mega-menu' %}
+{% endcomment %}
+
+{% comment %} {{ 'component-card.css' | asset_url | stylesheet_tag }} {% endcomment %}
+<link rel="stylesheet" href="{{ 'component-card.css' | asset_url }}" media="print" onload="this.media='all'">
+
+<nav class="header__inline-menu">
+  <ul class="list-menu list-menu--inline" role="list">
+    {%- for link in section.settings.menu.links -%}
+      <li>
+        {%- if link.links != blank -%}
+          <header-menu>
+            <details id="Details-HeaderMenu-{{ forloop.index }}" class="mega-menu">
+              <summary
+                id="HeaderMenu-{{ link.handle }}"
+                class="header__menu-item list-menu__item link focus-inset"
+              >
+                <span
+                  {%- if link.child_active %}
+                    class="header__active-menu-item"
+                  {% endif %}
+                >
+                  {{- link.title | escape -}}
+                </span>
+                {{- 'icon-caret.svg' | inline_asset_content -}}
+              </summary>
+              <div
+                id="MegaMenu-Content-{{ forloop.index }}"
+                class="mega-menu__content color-{{ section.settings.menu_color_scheme }} gradient motion-reduce global-settings-popup"
+                tabindex="-1"
+              >
+                <ul
+                  class="tab-megamenu mega-menu__list page-width{% if link.levels == 1 %} mega-menu__list--condensed{% endif %}"
+                  role="list"
+                >
+                  {%- for childlink in link.links -%}
+                    {%- for block in section.blocks -%}
+                    {% if block.settings.parent_menu == childlink.title %}
+                    <li>
+                      <a
+                        id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}"
+                        href="{{ childlink.url }}"
+                        class="mega-menu__link mega-menu__link--level-2 link{% if childlink.current %} mega-menu__link--active{% endif %} {% if forloop.index == 1 %} active{% endif %}"
+                        {% if childlink.current %}
+                          aria-current="page"
+                        {% endif %}
+                        data-tab="#{{ childlink.title | handle }}_{{ forloop.index }}"
+                        data-index="{% increment counter %}"
+                      >
+                        {{ childlink.title | escape }}
+                      </a>
+
+                      
+
+                      {% comment %}
+                      {%- if childlink.links != blank -%}
+                        <ul class="list-unstyled" role="list">
+                          {%- for grandchildlink in childlink.links -%}
+                            <li>
+                              <a
+                                id="HeaderMenu-{{ link.handle }}-{{ childlink.handle }}-{{ grandchildlink.handle }}"
+                                href="{{ grandchildlink.url }}"
+                                class="mega-menu__link link{% if grandchildlink.current %} mega-menu__link--active{% endif %}"
+                                {% if grandchildlink.current %}
+                                  aria-current="page"
+                                {% endif %}
+                              >
+                                {{ grandchildlink.title | escape }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                      {% endcomment %}
+                    </li>
+                       {% endif %}
+                    {%- endfor -%}
+                  {%- endfor -%}
+                </ul>
+
+                {%- for childlink in link.links -%}
+                  {%- for block in section.blocks -%}
+                    {% if block.settings.parent_menu == childlink.title %}
+ 
+                      {%- case block.type -%}
+                        
+                        {%- when 'image_card' -%} 
+                          <div class="mega-menu--tabcontent {% if forloop.index == 1 %} active{% endif %}" id="{{ childlink.title | handle }}_{{ forloop.index }}">
+                            {% render 'megamenu-image-card', block: block %}
+                          </div>
+                        
+                        {%- when 'product_card' -%}
+                          <div class="mega-menu--tabcontent {% if forloop.index == 1 %} active{% endif %}" id="{{ childlink.title | handle }}_{{ forloop.index }}">
+                            {% render 'megamenu-product-card', block: block %}
+                          </div>
+                        
+                      {%- endcase -%}
+                    {% endif %}
+                  {%- endfor -%}
+                {%- endfor -%}
+                
+              </div>
+            </details>
+          </header-menu>
+        {%- else -%}
+          <a
+            id="HeaderMenu-{{ link.handle }}"
+            href="{{ link.url }}"
+            class="header__menu-item list-menu__item link link--text focus-inset"
+            {% if link.current %}
+              aria-current="page"
+            {% endif %}
+          >
+            <span
+              {%- if link.current %}
+                class="header__active-menu-item"
+              {% endif %}
+            >
+              {{- link.title | escape -}}
+            </span>
+          </a>
+        {%- endif -%}
+      </li>
+    {%- endfor -%}
+  </ul>
+</nav>

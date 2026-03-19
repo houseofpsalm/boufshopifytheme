@@ -1,0 +1,28 @@
+{% if block.settings.image != blank %}
+<div class="block-image-wrap">
+<img src="{{ block.settings.image | image_url }}" alt="{{ block.settings.image.alt | escape }}" >
+</div>
+{% endif %}
+{% schema %}
+{
+    "name": "Menu tab products",
+    "class": "dynamic-menu-tab-image",
+    "settings": [
+        {
+            "type": "text",
+            "id": "menu_tab",
+            "label": "Tab Title"
+        },
+        {
+            "type": "product_list",
+            "id": "products",
+            "label": "Products"
+        }
+    ],
+    "presets": [
+        {
+            "name": "Menu tab products"
+        }
+    ]
+}
+{% endschema %}
